@@ -1,0 +1,50 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "trained_today": {
+        "default": "mdi:calendar-blank",
+        "state": { "on": "mdi:calendar-check" }
+      },
+      "weekly_goal_met": {
+        "default": "mdi:flag-outline",
+        "state": { "on": "mdi:flag-checkered" }
+      },
+      "workout_in_progress": {
+        "default": "mdi:dumbbell"
+      }
+    },
+    "event": {
+      "workout": { "default": "mdi:dumbbell" },
+      "personal_record": { "default": "mdi:trophy" },
+      "weigh_in": { "default": "mdi:scale-bathroom" },
+      "reward": { "default": "mdi:medal" },
+      "message": { "default": "mdi:message-star" }
+    },
+    "sensor": {
+      "workouts_this_week": { "default": "mdi:calendar-week" },
+      "weekly_goal_progress": { "default": "mdi:bullseye-arrow" },
+      "workouts_this_month": { "default": "mdi:calendar-month" },
+      "total_workouts": { "default": "mdi:counter" },
+      "volume_this_week": { "default": "mdi:weight-kilogram" },
+      "volume_this_month": { "default": "mdi:weight-kilogram" },
+      "total_volume": { "default": "mdi:elephant" },
+      "training_time_this_week": { "default": "mdi:timer-outline" },
+      "total_training_time": { "default": "mdi:timer-sand-complete" },
+      "week_streak": { "default": "mdi:fire" },
+      "best_week_streak": { "default": "mdi:fire-circle" },
+      "personal_records_this_week": { "default": "mdi:trophy-outline" },
+      "total_personal_records": { "default": "mdi:trophy" },
+      "last_workout": { "default": "mdi:arm-flex" },
+      "body_weight": { "default": "mdi:scale-bathroom" },
+      "todays_plan": { "default": "mdi:clipboard-list-outline" },
+      "rewards_earned": { "default": "mdi:medal" },
+      "latest_reward": { "default": "mdi:medal-outline" },
+      "next_reward": { "default": "mdi:flag-checkered" },
+      "coach_message": { "default": "mdi:message-star" },
+      "last_webhook": { "default": "mdi:webhook" }
+    }
+  },
+  "services": {
+    "generate_message": { "service": "mdi:message-star" }
+  }
+}

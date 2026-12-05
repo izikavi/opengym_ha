@@ -1,0 +1,234 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to openGym",
+        "description": "Create an API token in openGym: **Settings → Integrations → API tokens**. Give it **See** (view) access to **Workouts** and **Body weight**. Choose **Until revoked** as expiry, or you will have to enter a new token when it runs out.",
+        "data": {
+          "url": "openGym address",
+          "api_token": "API token",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "The address you open openGym at in your browser, with the port if it has one.",
+          "api_token": "Starts with ogt_. It is shown only once in openGym."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New openGym API token",
+        "description": "The API token for {url} was refused. It may have expired or been revoked. Create a new one in openGym (Settings → Integrations → API tokens) with view access to Workouts and Body weight.",
+        "data": {
+          "api_token": "API token"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the openGym connection",
+        "data": {
+          "url": "openGym address",
+          "api_token": "API token",
+          "verify_ssl": "Verify SSL certificate"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the openGym server. Check the address and that Home Assistant can reach it.",
+      "invalid_auth": "The API token was refused. Check it, or create a new one.",
+      "missing_scope": "The API token cannot read workouts. Give it view (See) access to Workouts.",
+      "invalid_url": "This is not a valid address.",
+      "not_opengym": "The server answered, but not like an openGym server. Check the address.",
+      "unknown": "Unexpected error. See the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This openGym profile is already set up.",
+      "reauth_successful": "The new token works.",
+      "reconfigure_successful": "The connection was updated.",
+      "wrong_account": "This token belongs to a different openGym profile."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "openGym Tracker options",
+        "menu_options": {
+          "settings": "Goals and streak",
+          "messages": "Messages and AI",
+          "webhook": "Instant updates (webhooks)"
+        }
+      },
+      "settings": {
+        "title": "Goals and streak",
+        "data": {
+          "weekly_goal": "Weekly goal (workouts)",
+          "week_start": "First day of the week",
+          "streak_freezes": "Streak freezes",
+          "streak_requires_goal": "Only weeks that hit the goal count for the streak",
+          "scan_interval": "Check openGym every"
+        },
+        "data_description": {
+          "streak_freezes": "Like openGym: every 4 weeks of training earn a freeze, and a missed week spends one instead of breaking the streak.",
+          "streak_requires_goal": "Off: a week with at least one workout counts, like in openGym.",
+          "scan_interval": "Minutes between checks. Each check is one small request; the full profile is only downloaded when something changed."
+        }
+      },
+      "messages": {
+        "title": "Messages and AI",
+        "description": "The integration writes a short message after each workout and reward (the Coach message sensor and the message event). Pick an AI Task entity, for example Google Gemini, to have AI write them.",
+        "data": {
+          "ai_task_entity": "AI Task entity",
+          "ai_persona": "AI personality",
+          "auto_messages": "Write a message after each workout and reward"
+        },
+        "data_description": {
+          "ai_task_entity": "Leave empty for built-in messages with fun comparisons (no AI).",
+          "ai_persona": "Who the AI should sound like, for example: a grumpy drill sergeant."
+        }
+      },
+      "webhook": {
+        "title": "Instant updates (webhooks)",
+        "description": "Optional. Without webhooks the integration still updates every few minutes.\n\n1. The openGym server needs `INTEGRATIONS=webhook` (and `INTEGRATIONS_ALLOW_LAN=1` if Home Assistant is on your home network).\n2. In openGym open **Settings → Integrations → Add webhook** and paste this address:\n{urls}\n3. Tick all events, save, and paste the signing secret openGym shows below.",
+        "data": {
+          "webhook_secret": "Signing secret"
+        },
+        "data_description": {
+          "webhook_secret": "Shown once when you add the webhook in openGym. Clear it to turn webhooks off."
+        }
+      }
+    }
+  },
+  "selector": {
+    "week_start": {
+      "options": {
+        "monday": "Monday",
+        "sunday": "Sunday",
+        "saturday": "Saturday"
+      }
+    },
+    "streak_freezes": {
+      "options": {
+        "0": "No freezes (miss a week, start over)",
+        "1": "Gentle (one freeze)",
+        "2": "Generous (up to two freezes)"
+      }
+    },
+    "period": {
+      "options": {
+        "last_workout": "Last workout",
+        "today": "Today",
+        "week": "This week",
+        "last_week": "Last week",
+        "month": "This month",
+        "all_time": "All time"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "trained_today": { "name": "Trained today" },
+      "weekly_goal_met": { "name": "Weekly goal met" },
+      "workout_in_progress": { "name": "Workout in progress" }
+    },
+    "event": {
+      "workout": {
+        "name": "Workout",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "started": "Started",
+              "finished": "Finished"
+            }
+          }
+        }
+      },
+      "personal_record": {
+        "name": "Personal record",
+        "state_attributes": {
+          "event_type": { "state": { "personal_record": "Personal record" } }
+        }
+      },
+      "weigh_in": {
+        "name": "Weigh-in",
+        "state_attributes": {
+          "event_type": { "state": { "weigh_in": "Weigh-in" } }
+        }
+      },
+      "reward": {
+        "name": "Reward",
+        "state_attributes": {
+          "event_type": { "state": { "earned": "Earned" } }
+        }
+      },
+      "message": {
+        "name": "Message",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "workout": "Workout",
+              "reward": "Reward"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "workouts_this_week": { "name": "Workouts this week" },
+      "weekly_goal_progress": { "name": "Weekly goal progress" },
+      "workouts_this_month": { "name": "Workouts this month" },
+      "total_workouts": { "name": "Total workouts" },
+      "volume_this_week": { "name": "Lifted this week" },
+      "volume_this_month": { "name": "Lifted this month" },
+      "total_volume": { "name": "Total lifted" },
+      "training_time_this_week": { "name": "Training time this week" },
+      "total_training_time": { "name": "Total training time" },
+      "week_streak": { "name": "Week streak" },
+      "best_week_streak": { "name": "Best week streak" },
+      "personal_records_this_week": { "name": "Personal records this week" },
+      "total_personal_records": { "name": "Total personal records" },
+      "last_workout": { "name": "Last workout" },
+      "body_weight": { "name": "Body weight" },
+      "todays_plan": { "name": "Today's plan" },
+      "rewards_earned": { "name": "Rewards earned" },
+      "latest_reward": { "name": "Latest reward" },
+      "next_reward": { "name": "Next reward" },
+      "coach_message": { "name": "Coach message" },
+      "last_webhook": { "name": "Last webhook" }
+    }
+  },
+  "services": {
+    "generate_message": {
+      "name": "Generate message",
+      "description": "Writes a motivational recap of your training, with AI if an AI Task entity is selected in the options. Updates the Coach message sensor and returns the text.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The openGym profile. Needed only if you set up more than one."
+        },
+        "period": {
+          "name": "Period",
+          "description": "What the message is about."
+        },
+        "use_ai": {
+          "name": "Use AI",
+          "description": "Use the AI Task entity from the options. Off: built-in message."
+        },
+        "extra_instructions": {
+          "name": "Extra instructions",
+          "description": "Anything extra for the AI, for example: mention that tomorrow is leg day."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_entries": {
+      "message": "No openGym profile is set up and loaded."
+    },
+    "choose_entry": {
+      "message": "More than one openGym profile is set up: choose one with config_entry_id."
+    },
+    "entry_not_loaded": {
+      "message": "The openGym profile {entry_id} is not loaded."
+    },
+    "no_data": {
+      "message": "No data from openGym yet. Try again in a minute."
+    }
+  }
+}

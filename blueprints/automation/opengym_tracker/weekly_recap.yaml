@@ -1,0 +1,99 @@
+blueprint:
+  name: openGym – weekly recap
+  description: >-
+    Once a week, sends a recap of your training: workouts, total weight lifted
+    with a fun comparison ("this week you lifted 975 kg, about the weight of a
+    small car"), personal records and your streak. Uses AI if you picked an AI
+    Task entity in the openGym Tracker options.
+  domain: automation
+  source_url: https://github.com/izikavi/opengym_ha/blob/main/blueprints/automation/opengym_tracker/weekly_recap.yaml
+  input:
+    notify_device:
+      name: Phone
+      description: The Home Assistant Companion app device to notify.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    weekdays:
+      name: Days
+      description: The days to send the recap on.
+      default: [sun]
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Monday
+              value: mon
+            - label: Tuesday
+              value: tue
+            - label: Wednesday
+              value: wed
+            - label: Thursday
+              value: thu
+            - label: Friday
+              value: fri
+            - label: Saturday
+              value: sat
+            - label: Sunday
+              value: sun
+    at_time:
+      name: Time
+      default: "20:00:00"
+      selector:
+        time:
+    period:
+      name: Period
+      description: Use "Last week" if you send the recap at the start of a new week.
+      default: week
+      selector:
+        select:
+          options:
+            - label: This week
+              value: week
+            - label: Last week
+              value: last_week
+            - label: This month
+              value: month
+    profile:
+      name: openGym profile
+      description: Only needed if you set up more than one openGym profile.
+      default: ""
+      selector:
+        config_entry:
+          integration: opengym_tracker
+    extra_instructions:
+      name: Extra AI instructions
+      description: Optional, for example "End with a joke about leg day".
+      default: ""
+      selector:
+        text:
+          multiline: true
+
+mode: single
+
+variables:
+  profile: !input profile
+  period: !input period
+  extra_instructions: !input extra_instructions
+
+triggers:
+  - trigger: time
+    at: !input at_time
+
+conditions:
+  - condition: time
+    weekday: !input weekdays
+
+actions:
+  - action: opengym_tracker.generate_message
+    data:
+      period: "{{ period }}"
+      config_entry_id: "{{ profile }}"
+      extra_instructions: "{{ extra_instructions }}"
+    response_variable: recap
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: openGym weekly recap 📊
+    message: "{{ recap.message }}"

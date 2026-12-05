@@ -1,0 +1,56 @@
+blueprint:
+  name: openGym – send coach messages to my phone
+  description: >-
+    Sends every openGym Tracker message to your phone: after each workout (with
+    fun comparisons like "about the weight of a horse") and whenever you unlock
+    a reward. Messages are written by AI if you picked an AI Task entity in the
+    integration options, otherwise by the integration itself.
+  domain: automation
+  source_url: https://github.com/izikavi/opengym_ha/blob/main/blueprints/automation/opengym_tracker/notify_messages.yaml
+  input:
+    notify_device:
+      name: Phone
+      description: The Home Assistant Companion app device to notify.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    title:
+      name: Notification title
+      default: openGym 💪
+      selector:
+        text:
+    include_workouts:
+      name: After workouts
+      default: true
+      selector:
+        boolean:
+    include_rewards:
+      name: When a reward is unlocked
+      default: true
+      selector:
+        boolean:
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  include_workouts: !input include_workouts
+  include_rewards: !input include_rewards
+
+triggers:
+  - trigger: event
+    event_type: opengym_tracker_message
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ (trigger.event.data.kind == 'workout' and include_workouts)
+         or (trigger.event.data.kind == 'reward' and include_rewards) }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: !input title
+    message: "{{ trigger.event.data.message }}"

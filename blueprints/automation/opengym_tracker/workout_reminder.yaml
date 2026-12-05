@@ -1,0 +1,77 @@
+blueprint:
+  name: openGym – workout reminder
+  description: >-
+    Reminds you to train if no workout is logged yet today. Skips rest days
+    planned in openGym, and mentions today's planned routine and your streak.
+  domain: automation
+  source_url: https://github.com/izikavi/opengym_ha/blob/main/blueprints/automation/opengym_tracker/workout_reminder.yaml
+  input:
+    trained_today:
+      name: Trained today sensor
+      selector:
+        entity:
+          filter:
+            - integration: opengym_tracker
+              domain: binary_sensor
+    todays_plan:
+      name: Today's plan sensor
+      selector:
+        entity:
+          filter:
+            - integration: opengym_tracker
+              domain: sensor
+    week_streak:
+      name: Week streak sensor
+      selector:
+        entity:
+          filter:
+            - integration: opengym_tracker
+              domain: sensor
+    notify_device:
+      name: Phone
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    at_time:
+      name: Time
+      default: "18:00:00"
+      selector:
+        time:
+    only_when_planned:
+      name: Only on days with a planned routine
+      description: Off reminds you every day except planned rest days.
+      default: false
+      selector:
+        boolean:
+
+mode: single
+
+variables:
+  plan_entity: !input todays_plan
+  streak_entity: !input week_streak
+  only_when_planned: !input only_when_planned
+  plan: "{{ states(plan_entity) }}"
+  streak: "{{ states(streak_entity) | int(0) }}"
+
+triggers:
+  - trigger: time
+    at: !input at_time
+
+conditions:
+  - condition: state
+    entity_id: !input trained_today
+    state: "off"
+  - condition: template
+    value_template: >-
+      {{ plan != 'Rest' and (not only_when_planned
+         or plan not in ['unknown', 'unavailable', '', 'None']) }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: Time to train 💪
+    message: >-
+      {% if plan not in ['unknown', 'unavailable', '', 'None'] %}Today's plan: {{ plan }}.{% else %}No workout logged yet today.{% endif %}
+      {% if streak > 0 %} Keep your {{ streak }}-week streak alive 🔥{% endif %}

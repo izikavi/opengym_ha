@@ -1,0 +1,31 @@
+generate_message:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: opengym_tracker
+    period:
+      required: false
+      default: week
+      selector:
+        select:
+          translation_key: period
+          options:
+            - last_workout
+            - today
+            - week
+            - last_week
+            - month
+            - all_time
+    use_ai:
+      required: false
+      default: true
+      selector:
+        boolean:
+    extra_instructions:
+      required: false
+      example: "Mention that tomorrow is leg day."
+      selector:
+        text:
+          multiline: true
