@@ -2,6 +2,7 @@
   "domain": "opengym_tracker",
   "name": "openGym Tracker",
   "after_dependencies": ["ai_task"],
+  "categories": ["health_wellbeing"],
   "codeowners": ["@izikavi"],
   "config_flow": true,
   "dependencies": ["webhook"],
